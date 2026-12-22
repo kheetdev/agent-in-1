@@ -1,0 +1,67 @@
+name: Build and deploy to GitHub Pages
+
+# The full Web A bundle takes several minutes to build. Do it on a runner, not on a
+# sandbox that kills long processes: the runner is fast, it does not die mid-build,
+# and the result publishes itself to Pages, so the URL does not depend on any box.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      # The app's vite.config.ts refuses to build without Telegram credentials.
+      # They only matter to the Telegram client, which our Nadwa provider replaces,
+      # so placeholders are enough to build.
+      - name: Build
+        env:
+          APP_ENV: production
+          TELEGRAM_API_ID: "1"
+          TELEGRAM_API_HASH: "00000000000000000000000000000000"
+        run: npx vite build
+
+      # The app routes on the client. Pages answers unknown paths with 404, so the
+      # same document is published as 404.html and the app takes over from there.
+      - name: SPA fallback
+        run: cp dist/index.html dist/404.html
+
+      # Pages serves from a subpath; vite already builds with a relative base ('./'),
+      # so assets resolve without rewriting anything.
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
