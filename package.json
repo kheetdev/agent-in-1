@@ -1,7 +1,7 @@
 {
-  "name": "telegram-t",
+  "name": "agent-in-1",
   "version": "13.0.7",
-  "description": "",
+  "description": "Agent in 1 web client",
   "author": "Alexander Zinchuk (alexander@zinchuk.com)",
   "license": "GPL-3.0-or-later",
   "type": "module",
