@@ -184,6 +184,33 @@ function authorIdOf(m: Json) {
   return m.authorId ?? m.author_id ?? m.author?.id ?? '';
 }
 
+// The app names a message from its sender peer in the store. Registering only the authors of
+// the messages in hand left a reloaded message with no name, because its sender was not there.
+function buildPeer(id: string, name: string, extra?: string) {
+  return {
+    id: `user${id}`,
+    type: 'userTypeRegular',
+    firstName: name || '',
+    username: extra || undefined,
+    isSelf: false,
+    isMin: false,
+  };
+}
+
+function peersFromMembers(members: Json[]): Json[] {
+  const byId: Record<string, Json> = {};
+  (members || []).forEach((mem) => {
+    const key = String(mem && mem.id ? mem.id : '');
+    if (!key || byId[`user${key}`]) return;
+    byId[`user${key}`] = buildPeer(key, String(mem.name || ''), mem.extra ? String(mem.extra) : undefined);
+  });
+  return Object.values(byId);
+}
+
+function uniquePeers(peers: Json[]): Json[] {
+  return peers.filter((u: Json, i: number, all: Json[]) => all.findIndex((x: Json) => x.id === u.id) === i);
+}
+
 function authorsAsUsers(rows: Json[]) {
   const byId: Record<string, Json> = {};
   rows.forEach((m) => {
@@ -446,7 +473,13 @@ const methods = {
       emit({ '@type': 'updateChat', id: SERVICE_NOTIFICATIONS_USER_ID, chat: chats[0] } as any);
     }
 
-    const users = [...authorsAsUsers(messages.filter((m: Json) => m.chatId !== SERVICE_NOTIFICATIONS_USER_ID)), ...(notes.length ? notificationUsers() : [])];
+    const members: Json[] = [];
+    sorted.forEach((g: Json) => (g.members || []).forEach((mem: Json) => members.push(mem)));
+    const users = uniquePeers([
+      ...peersFromMembers(members),
+      ...authorsAsUsers(messages.filter((m: Json) => m.chatId !== SERVICE_NOTIFICATIONS_USER_ID)),
+      ...(notes.length ? notificationUsers() : []),
+    ]);
     chats.forEach((c: Json) => {
       emit({ '@type': 'updateChat', id: c.id, chat: c } as any);
       // Without a read state the app counts every message up to the last id as unread, which
@@ -544,7 +577,7 @@ const methods = {
       messages: built,
       topics: [],
       isFullyLoaded: true,
-      users: authorsAsUsers(rows),
+      users: uniquePeers([...peersFromMembers(out.members || []), ...authorsAsUsers(rows)]),
       count: built.length,
     };
   },
