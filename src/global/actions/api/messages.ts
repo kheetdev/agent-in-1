@@ -2500,6 +2500,7 @@ async function loadViewportMessages<T extends GlobalState>(
   }
 
   global = addChatMessagesById(global, chatId, byId);
+
   global = isOutlying
     ? updateOutlyingLists(global, chatId, threadId, ids)
     : updateListedIds(global, chatId, threadId, ids);

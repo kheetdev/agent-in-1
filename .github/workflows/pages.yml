@@ -47,22 +47,31 @@ jobs:
           TELEGRAM_API_HASH: "00000000000000000000000000000000"
         run: npx vite build
 
+      # The builder's layout: landing at /, sign-in at /login, app at /app.html.
+      # Order matters: the restructure happens before the 404 copy and before the
+      # banner injection, or the banner would land on the landing page.
+      - name: Restructure dist for Pages
+        run: |
+          set -e
+          mv dist/index.html dist/app.html
+          cp landing.html dist/index.html
+          mkdir -p dist/login dist/join
+          cp login.html dist/login/index.html
+          cp join.html dist/join/index.html
+          # Unknown paths show the invite page rather than a host error page.
+          cp join.html dist/404.html
+
       # Safety notice: this is a preview build, not Telegram. A visitor must never
       # be invited to type or scan real Telegram credentials into this page. Plain
-      # string injection so the app's own markup is left intact.
+      # string injection so the app's own markup is left intact. Only the app and
+      # the 404 copy carry it; the landing, login and join pages stay clean.
       - name: Preview notice
         run: |
           python3 - <<'PY'
           import re
           from pathlib import Path
 
-          path = Path('dist/index.html')
-          html = path.read_text(encoding='utf-8')
-
           meta = '<meta name="robots" content="noindex, nofollow">'
-          if 'name="robots"' not in html:
-              html = html.replace('<head>', '<head>\n    ' + meta, 1)
-
           banner = (
               '<div style="position:fixed;top:0;left:0;right:0;width:100%;background:#111111;'
               'color:#ffffff;z-index:2147483647;padding:10px 14px;box-sizing:border-box;'
@@ -70,16 +79,16 @@ jobs:
               'Preview build of Agent in 1 \u2014 not Telegram. '
               'Do not enter a real Telegram account here.</div>'
           )
-          if 'Preview build of Agent in 1' not in html:
-              html = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n    ' + banner, html, count=1)
 
-          path.write_text(html, encoding='utf-8')
+          for name in ('app.html', '404.html'):
+              path = Path('dist') / name
+              html = path.read_text(encoding='utf-8')
+              if 'name="robots"' not in html:
+                  html = html.replace('<head>', '<head>\n    ' + meta, 1)
+              if 'Preview build of Agent in 1' not in html:
+                  html = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n    ' + banner, html, count=1)
+              path.write_text(html, encoding='utf-8')
           PY
-
-      # The app routes on the client. Pages answers unknown paths with 404, so the
-      # same document is published as 404.html and the app takes over from there.
-      - name: SPA fallback
-        run: cp dist/index.html dist/404.html
 
       # Pages serves from a subpath; vite already builds with a relative base ('./'),
       # so assets resolve without rewriting anything.

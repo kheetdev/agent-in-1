@@ -1,5 +1,6 @@
+import '../global/actions/initial';
 import { useEffect, useLayoutEffect } from '../lib/teact/teact';
-import { withGlobal } from '../global';
+import { getActions, withGlobal } from '../global';
 
 import type { GlobalState } from '../global/types';
 import type { ThemeKey } from '../types';
@@ -34,7 +35,7 @@ import usePrevious from '../hooks/usePrevious';
 import { useSignalEffect } from '../hooks/useSignalEffect';
 import { getIsInBackground } from '../hooks/window/useBackgroundMode';
 
-import Auth from './auth/Auth';
+import AuthNadwa from './auth/AuthNadwa';
 import Notifications from './common/Notifications';
 import UiLoader from './common/UiLoader';
 import AppInactive from './main/AppInactive';
@@ -206,6 +207,13 @@ const App = ({
   }
 
   useEffect(() => {
+    // Agent in 1: once a session exists, start the provider so the app leaves the sign-in screen.
+    fetch('/api/session', { credentials: 'include' })
+      .then((res) => { if (res.ok) getActions().initApi(); })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     updateSizes();
   }, []);
 
@@ -220,9 +228,10 @@ const App = ({
   const prevActiveKey = usePrevious(activeKey);
 
   function renderContent() {
+
     switch (activeKey) {
       case AppScreens.auth:
-        return <Auth />;
+        return <AuthNadwa />;
       case AppScreens.main:
         return <Main isMobile={isMobile} />;
       case AppScreens.lock:

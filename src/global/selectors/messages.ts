@@ -596,6 +596,8 @@ export function selectCanReplyToMessage<T extends GlobalState>(global: T, messag
 export function selectCanPostInMessageList<T extends GlobalState>(
   global: T, chatId: string, threadId: ThreadId, messageListType: MessageListType,
 ) {
+  // The notifications chat is a read-only feed in this build, so it never posts.
+  if (chatId === SERVICE_NOTIFICATIONS_USER_ID) return false;
   if (chatId === TMP_CHAT_ID || messageListType === 'pinned'
     || getIsSavedDialog(chatId, threadId, global.currentUserId)) return false;
   if (selectIsChatBotNotStarted(global, chatId)) return false;

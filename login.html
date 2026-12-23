@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دخول — Agent in 1</title>
+<meta name="theme-color" content="#0f0f0f">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(120% 90% at 50% 0%,#1b1730 0%,#0f0f0f 55%);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;padding:24px;color:#fff}
+  .card{width:100%;max-width:390px;background:#17171a;border:1px solid #26262a;border-radius:18px;
+    padding:34px 26px 28px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .mark{width:52px;height:52px;border-radius:15px;background:linear-gradient(160deg,#9a8bf0,#6f5bd6);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;margin:0 auto 18px;
+    box-shadow:0 8px 22px rgba(135,116,225,.35)}
+  h1{margin:0 0 6px;font-size:23px;font-weight:700;text-align:center;letter-spacing:.2px}
+  .sub{margin:0 0 26px;font-size:14px;color:#9c9ca4;text-align:center}
+  label{display:block;font-size:13px;color:#9c9ca4;margin:0 0 7px}
+  input{width:100%;height:48px;padding:0 14px;margin:0 0 16px;border-radius:12px;border:1px solid #2e2e33;
+    background:#101012;color:#fff;font-size:16px;outline:none;transition:border-color .15s}
+  input:focus{border-color:#8774e1;box-shadow:0 0 0 3px rgba(135,116,225,.15)}
+  .err{min-height:20px;font-size:13px;color:#ff6b6b;margin:0 0 10px}
+  button{width:100%;height:48px;border:0;border-radius:12px;background:#8774e1;color:#fff;font-size:16px;
+    font-weight:600;cursor:pointer;transition:background .15s,opacity .15s}
+  button:hover:not(:disabled){background:#9683ea}
+  button:disabled{opacity:.5;cursor:default}
+  .foot{margin-top:26px;text-align:center;font-size:13px;color:#5c5c63}
+  .foot a{color:#9c9ca4;text-decoration:none}
+  .foot a:hover{color:#c9c9d1}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark">A1</div>
+    <h1>Agent in 1</h1>
+    <p class="sub">ادخل بحسابك على سيرفرنا</p>
+    <form id="f">
+      <label for="u">اسم المستخدم</label>
+      <input id="u" name="username" autocomplete="username" spellcheck="false" autocapitalize="none">
+      <label for="p">كلمة المرور</label>
+      <input id="p" name="password" type="password" autocomplete="current-password">
+      <div class="err" id="e" role="alert"></div>
+      <button type="submit" id="go">دخول</button>
+    </form>
+  </div>
+  <p class="foot"><a href="/">عن Agent in 1</a></p>
+<script>
+  fetch('/api/session',{credentials:'include'}).then(function(r){ if(r.ok) location.replace('/app.html'); }).catch(function(){});
+  document.getElementById('f').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var e=document.getElementById('e'), go=document.getElementById('go');
+    e.textContent=''; go.disabled=true; go.textContent='بيدخل...';
+    fetch('/api/login',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},
+      body:JSON.stringify({username:document.getElementById('u').value,password:document.getElementById('p').value})})
+      .then(function(r){
+        if(r.ok){ location.replace('/app.html'); return; }
+        return r.json().catch(function(){return {};}).then(function(d){
+          e.textContent=(d&&d.error&&(d.error.message||d.error.code))||'الدخول فشل';
+          go.disabled=false; go.textContent='دخول';
+        });
+      }).catch(function(){ e.textContent='مشكلة في الشبكة'; go.disabled=false; go.textContent='دخول'; });
+  });
+</script>
+</body>
+</html>

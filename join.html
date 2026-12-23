@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent in 1</title>
+<meta name="theme-color" content="#0f0f0f">
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f0f0f;color:#fff;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;padding:24px;text-align:center}
+  .box{max-width:360px}
+  h1{font-size:20px;margin:0 0 10px}
+  p{color:#a2a2a8;font-size:14px;line-height:1.8;margin:0 0 18px}
+  a{color:#8774e1}
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1 id="t">بندخل الجروب…</h1>
+    <p id="m">لحظة واحدة.</p>
+    <a id="go" href="/app.html" hidden>افتح التطبيق</a>
+  </div>
+<script>
+  var parts = location.pathname.split('/').filter(Boolean);
+  var code = parts[0] === 'join' ? (parts[1] || '') : '';
+  function fail(msg){
+    document.getElementById('t').textContent = 'مقدرناش ندخّلك';
+    document.getElementById('m').textContent = msg;
+    document.getElementById('go').hidden = false;
+  }
+  if (!code) {
+    document.getElementById('t').textContent = 'الصفحة مش موجودة';
+    document.getElementById('m').textContent = 'اتأكد من اللينك أو ارجع للتطبيق.';
+    document.getElementById('go').hidden = false;
+  } else {
+    fetch('/api/join',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({code:code})})
+      .then(function(r){ return r.ok ? r.json() : r.json().catch(function(){return {};}).then(function(d){ throw new Error((d&&d.error&&(d.error.message||d.error.code))||'فشل الانضمام'); }); })
+      .then(function(){ location.replace('/app.html'); })
+      .catch(function(e){ fail(e.message || 'فشل الانضمام'); });
+  }
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ import AuthCode from './AuthCode.async';
 import AuthPassword from './AuthPassword.async';
 import AuthPhoneNumber from './AuthPhoneNumber';
 import AuthQrCode from './AuthQrCode';
+import AuthNadwa from './AuthNadwa';
 import AuthRegister from './AuthRegister.async';
 
 import './Auth.scss';
@@ -54,6 +55,7 @@ const Auth = ({
   );
 
   function getScreen() {
+    return <AuthNadwa />;
     switch (renderingAuthState) {
       case 'authorizationStateWaitCode':
         return <AuthCode />;

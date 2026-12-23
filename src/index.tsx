@@ -24,7 +24,7 @@ import listenOtherClients from './util/browser/listenOtherClients';
 import { requestGlobal, subscribeToMultitabBroadcastChannel } from './util/browser/multitab';
 import { establishMultitabRole, subscribeToMasterChange } from './util/establishMultitabRole';
 import { initGlobal } from './util/init';
-import { initLocalization, loadFallbackPack } from './util/localization';
+import { initLocalization, loadAndChangeLanguage, loadFallbackPack } from './util/localization';
 import { Bundles, loadBundle } from './util/moduleLoader';
 import { getDek, getDekGeneration } from './util/passcode';
 import { initAutolock } from './util/passcode/autolock';
@@ -56,6 +56,7 @@ const initializationPromise = init();
 
 async function init() {
   await webLoginHandoffPromise;
+
   if (DEBUG) {
     // eslint-disable-next-line no-console
     console.log('>>> INIT');
@@ -77,25 +78,59 @@ async function init() {
   }
 
   void loadFallbackPack();
+
   await initGlobal();
+
   getActions().init();
 
   initAutolock();
 
-  getActions().updateShouldEnableDebugLog();
-  getActions().updateShouldDebugExportedSenders();
+  try {
+    const g0 = getGlobal();
+
+    getActions().updateShouldEnableDebugLog();
+
+    getActions().updateShouldDebugExportedSenders();
+
+  } catch (err) {
+
+  }
 
   const global = getGlobal();
   const isAuthorized = global.auth.state === 'authorizationStateReady';
   if (isAuthorized) void loadBundle(Bundles.Main);
+
   initLocalization(selectSharedSettings(global).language, true);
 
+  // This build has no Telegram auth flow, which is where the app normally picks a language,
+  // so nothing would ask for a lang pack and the shell would stay English. The provider
+  // serves an Arabic pack; ask for it once the store is up.
+  setTimeout(() => {
+    void loadAndChangeLanguage('ar').then((ok) => {
+      if (!ok) return;
+      // The app ships no RTL handling of its own; the direction attribute flips the flex
+      // rows the layout is built from.
+      document.documentElement.dir = 'rtl';
+      document.documentElement.lang = 'ar';
+    });
+  }, 2500);
+
   subscribeToMasterChange((isMasterTab, isProvisional) => {
-    getActions()
-      .switchMultitabRole({ isMasterTab, isProvisional }, { forceSyncOnIOs: true });
+    try {
+      getActions()
+        .switchMultitabRole({ isMasterTab, isProvisional }, { forceSyncOnIOs: true });
+    } catch (err) {
+
+    }
   });
   const shouldReestablishMasterToSelf = Boolean(getPendingWebLogin()) || !isAuthorized;
-  establishMultitabRole(isFirstTab, shouldReestablishMasterToSelf);
+
+  try {
+    establishMultitabRole(isFirstTab, shouldReestablishMasterToSelf);
+
+  } catch (err) {
+
+  }
 
   if (DEBUG) {
     // eslint-disable-next-line no-console
@@ -103,6 +138,7 @@ async function init() {
   }
 
   requestMutation(() => {
+
     updateWebmanifest();
 
     TeactDOM.render(

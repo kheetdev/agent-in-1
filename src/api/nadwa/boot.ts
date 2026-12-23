@@ -8,11 +8,8 @@
 //
 // Call seedAuthCache() as the first thing in src/index.tsx, before the app module loads.
 
-import { GLOBAL_STATE_CACHE_KEY } from '../../util/multiaccount';
 import { API, setToken } from './index';
 
-const SEEDED = 'nadwa-auth-seeded';
-const READY = 'authorizationStateReady';
 
 export function seedAuthCache() {
   // The sign-in link lands here as /#t=<session token>: keep it, then strip it from the
@@ -26,29 +23,18 @@ export function seedAuthCache() {
     }
   } catch { /* storage blocked */ }
 
-  try {
-    const raw = localStorage.getItem(GLOBAL_STATE_CACHE_KEY);
-    let cached: any = null;
-    try { cached = raw ? JSON.parse(raw) : null; } catch { cached = null; }
+  // AuthNadwa calls initApi once a session exists; seeding a partial global-state
+  // cache here left the app without its chats/settings slices and blanked the page.
+}
 
-    if (cached && cached.auth && cached.auth.state === READY) return; // already authorized
-    if (sessionStorage.getItem(SEEDED)) return; // one attempt per tab, never a loop
-
-    fetch(`${API}/api/session`, { headers: { authorization: `Bearer ${localStorage.getItem('nadwa-token') || ''}` } })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((session) => {
-        if (!session || !session.user) return;
-        const next = cached || {};
-        next.auth = { ...(next.auth || {}), state: READY };
-        next.currentUserId = `user${session.user.id}`;
-        localStorage.setItem(GLOBAL_STATE_CACHE_KEY, JSON.stringify(next));
-        sessionStorage.setItem(SEEDED, '1');
-        location.reload();
-      })
-      .catch(() => {});
-  } catch {
-    // storage blocked: the app falls back to its own auth screen
-  }
+// The app normally picks its language during the Telegram auth flow, which this build does
+// not have, so nothing would ever ask for a lang pack. Ask for Arabic once the store exists.
+function selectArabic() {
+  setTimeout(() => {
+    void import('../../util/localization').then(({ loadAndChangeLanguage }) => {
+      void loadAndChangeLanguage('ar');
+    }).catch(() => {});
+  }, 1500);
 }
 
 // Runs on import, so a single `import './api/nadwa/boot';` ahead of the app's startup

@@ -14,3 +14,7 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+.wrangler/
+verify.cjs
+dist/
+node_modules/
