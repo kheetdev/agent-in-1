@@ -235,7 +235,7 @@ function buildChat(g: Json): {
   id: string;
   type: string;
   title: any;
-  membersCount: any;
+  membersCount?: any;
   isMin: boolean;
   isCreator?: boolean;
   canSendMessages?: boolean;
