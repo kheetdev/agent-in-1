@@ -266,7 +266,8 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: 24px;
+  // Clears the preview banner the build shows above the app.
+  padding: 64px 24px;
   background: #0f0f0f;
 }
 
