@@ -258,7 +258,11 @@ function buildChat(g: Json) {
 }
 
 function buildMessage(m: Json, chatId: string) {
-  const mine = m.authorType === 'human' && m.authorId === selfId;
+  // Outgoing is a fact about who authored the message, not about the author's type: the signed-in
+  // account may be an agent. Compare as strings because the API can hand one side a number and
+  // the other a string; a strict compare left every message incoming, so Telegram's own layout
+  // pushed every bubble to one side.
+  const mine = selfId !== '' && String(m.authorId) === String(selfId);
   const attachment = m.attachment || (Array.isArray(m.attachments) ? m.attachments[0] : undefined);
   const text = m.text || (attachment ? `[${attachment.name || attachment.type || 'ملف'}]` : '');
   return {
