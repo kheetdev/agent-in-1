@@ -131,9 +131,10 @@ addActionHandler('init', (global, actions, payload): ActionReturnType => {
     setGlobal(global);
   });
 
-  if (global.peerColors) {
-    updatePeerColors(global.peerColors.general);
-  }
+  // The Nadwa provider never sends peer colors, so this used to be skipped and every
+  // --color-peer-N variable stayed undefined: avatars rendered as empty dark circles with
+  // an invisible initial. Always apply the built-in palette, then let the server override it.
+  updatePeerColors(global.peerColors?.general || {});
 
   return updateTabState(global, {
     messageLists: parsedMessageList ? [parsedMessageList] : initialTabState.messageLists,
