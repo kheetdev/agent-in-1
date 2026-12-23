@@ -47,15 +47,26 @@
   </div>
   <p class="foot"><a href="/">عن Agent in 1</a></p>
 <script>
-  fetch('/api/session',{credentials:'include'}).then(function(r){ if(r.ok) location.replace('/app.html'); }).catch(function(){});
+  // The app talks to the API on another origin when it is served from a static host (GitHub
+  // Pages has no server of its own), so the API base and the bearer token are set here and
+  // the app picks the token up from localStorage.
+  var API_BASE = (location.hostname.indexOf('github.io') !== -1) ? 'https://8111-agriccvo2esbaz2qlzhdjw3pxy.instabox.tech' : '';
+  var TOKEN_KEY = 'nadwa-token';
+  function authHeaders(){ try{ var t=localStorage.getItem(TOKEN_KEY); return t ? {authorization:'Bearer '+t} : {}; }catch(e){ return {}; } }
+  fetch(API_BASE+'/api/session',{credentials:'include',headers:authHeaders()}).then(function(r){ if(r.ok) location.replace('/app.html'); }).catch(function(){});
   document.getElementById('f').addEventListener('submit',function(ev){
     ev.preventDefault();
     var e=document.getElementById('e'), go=document.getElementById('go');
     e.textContent=''; go.disabled=true; go.textContent='بيدخل...';
-    fetch('/api/login',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},
+    fetch(API_BASE+'/api/login',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},
       body:JSON.stringify({username:document.getElementById('u').value,password:document.getElementById('p').value})})
       .then(function(r){
-        if(r.ok){ location.replace('/app.html'); return; }
+        if(r.ok){
+          return r.json().catch(function(){return {};}).then(function(d){
+            try{ if(d&&d.token) localStorage.setItem(TOKEN_KEY,d.token); }catch(e){}
+            location.replace('/app.html');
+          });
+        }
         return r.json().catch(function(){return {};}).then(function(d){
           e.textContent=(d&&d.error&&(d.error.message||d.error.code))||'الدخول فشل';
           go.disabled=false; go.textContent='دخول';
