@@ -320,6 +320,19 @@ function notificationUsers() {
 }
 
 let selfId = '';
+let selfIdPromise: Promise<void> | undefined;
+// The app can build a chat's messages before it has asked for the current user, and an empty
+// selfId makes every message incoming — Telegram's own layout then puts every bubble on one
+// side. So anything that builds messages waits for the session id first.
+async function ensureSelfId() {
+  if (selfId) return;
+  if (!selfIdPromise) {
+    selfIdPromise = call('/api/session')
+      .then((session: Json) => { selfId = String(session?.user?.id ?? ''); })
+      .catch(() => { selfIdPromise = undefined; });
+  }
+  await selfIdPromise;
+}
 const chatIds: Record<string, string> = {}; // nadwa group id -> chatId used by the app
 const groupByChatId: Record<string, string> = {}; // and back, for API calls
 
@@ -353,7 +366,7 @@ function groupIdForChat(chatId: string) {
 const methods = {
   async fetchCurrentUser() {
     const session = await call('/api/session');
-    selfId = session.user.id;
+    selfId = String(session.user?.id ?? '');
     return buildUser(session.user);
   },
 
@@ -371,6 +384,7 @@ const methods = {
 
   // Chat list: our groups become the app's dialogs, newest message first.
   async fetchChats({ limit }: Json = {}) {
+    await ensureSelfId();
     const { groups } = await call('/api/groups');
     const sorted = [...groups].sort((a: Json, b: Json) => {
       const at = a.last_message ? Date.parse(a.last_message.created_at) : 0;
@@ -473,6 +487,7 @@ const methods = {
 
   // One chat's messages, oldest first, as the app expects.
   async fetchMessages({ chat, limit }: Json) {
+    await ensureSelfId();
 
     if (String(chat.id) === SERVICE_NOTIFICATIONS_USER_ID) {
       notificationUsers().forEach((u) => emit({ '@type': 'updateUser', id: u.id, user: u } as any));
