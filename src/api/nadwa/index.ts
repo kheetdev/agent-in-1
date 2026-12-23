@@ -19,10 +19,15 @@ import { API } from './config';
 export { API };
 const TOKEN_KEY = 'nadwa-token';
 
+// The provider runs inside the API worker, where localStorage does not exist, so the token
+// also lives in this module: the main thread hands it over with the init args.
+let bootstrapToken = '';
+
 export function getToken() {
-  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+  try { return localStorage.getItem(TOKEN_KEY) || bootstrapToken; } catch { return bootstrapToken; }
 }
 export function setToken(token: string) {
+  bootstrapToken = token || '';
   try { token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY); } catch { /* storage blocked */ }
 }
 
@@ -49,8 +54,10 @@ async function call(path: string, init?: RequestInit): Promise<Json> {
 // pushes the same update shapes the gramjs provider does.
 let emit: (update: Json) => void = () => {};
 
-export function initApi(onUpdate: (update: Json) => void, _args?: Json, _localDb?: Json) {
+export function initApi(onUpdate: (update: Json) => void, args?: Json, _localDb?: Json) {
   emit = onUpdate;
+  // The token comes from the main thread: this code runs in the API worker.
+  if (args && args.nadwaToken) bootstrapToken = args.nadwaToken;
   return (async () => {
     const session = await call('/api/session').catch(() => null);
     if (!session) {

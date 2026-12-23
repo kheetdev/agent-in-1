@@ -26,6 +26,9 @@ export interface ApiInitialArgs {
   maxBufferSize?: number;
   webAuthToken?: string;
   webAuthUserId?: string;
+  // Agent in 1: the bearer token, read on the main thread and handed to the API worker, which
+  // has no localStorage of its own.
+  nadwaToken?: string;
   dcId?: number;
   shouldAllowHttpTransport?: boolean;
   shouldForceHttpTransport?: boolean;

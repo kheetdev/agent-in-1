@@ -45,6 +45,7 @@ import { forceWebsync } from '../../../util/websync';
 import {
   callApi, callApiLocal, closeApi, initApi, setShouldEnableDebugLog,
 } from '../../../api/gramjs';
+import { getStoredToken } from '../../../api/nadwa/http';
 import { removeGlobalFromCache, removeSharedStateFromCache } from '../../cache';
 import {
   addActionHandler, getGlobal, setGlobal,
@@ -97,6 +98,9 @@ addActionHandler('initApi', async (global, actions): Promise<void> => {
       .filter(Boolean);
 
     void initApi(actions.apiUpdate, {
+      // Agent in 1: the provider runs inside the API worker, where localStorage does not
+      // exist, so the bearer token is read here and travels with the init args.
+      nadwaToken: getStoredToken(),
       userAgent: navigator.userAgent,
       platform: PLATFORM_ENV,
       sessionData: loadStoredSession(),
