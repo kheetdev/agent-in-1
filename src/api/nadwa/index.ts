@@ -231,16 +231,7 @@ function buildUser(u: Json) {
   };
 }
 
-function buildChat(g: Json): {
-  id: string;
-  type: string;
-  title: any;
-  membersCount?: any;
-  isMin: boolean;
-  isCreator?: boolean;
-  canSendMessages?: boolean;
-  lastMessage?: unknown;
-} {
+function buildChat(g: Json) {
   const kind = g.type || g.kind || 'group';
   const isChannel = kind === 'channel' || g.is_channel;
   const isDm = kind === 'dm' || kind === 'bot' || g.is_bot;
@@ -404,7 +395,7 @@ const methods = {
         title: 'الإشعارات',
         isMin: false,
         lastMessage: lastNote,
-      });
+      } as Json);
       lastMessageByChatId[SERVICE_NOTIFICATIONS_USER_ID] = lastNote.id;
       // The dialog renders its preview from the store, so the newest notification has to be
       // there as a message, not only as the chat's last message.
@@ -533,7 +524,7 @@ const methods = {
     const group = groups?.groups?.find((g: Json) => g.id === id);
     if (group) {
       const chat = buildChat(group);
-      chat.lastMessage = message;
+      (chat as Json).lastMessage = message;
       emit({ '@type': 'updateChat', id: chat.id, chat } as any);
     }
     emit({
