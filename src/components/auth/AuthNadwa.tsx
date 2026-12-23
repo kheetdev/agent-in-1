@@ -35,7 +35,7 @@ const AuthNadwa = () => {
       }
       const data = await res.json().catch(() => ({} as any));
       if (data && data.token) setToken(data.token);
-      window.location.replace('/app.html');
+      window.location.replace('app.html');
     } catch (err: any) {
       setError('مشكلة في الاتصال');
       setBusy(false);

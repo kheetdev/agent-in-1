@@ -19,7 +19,7 @@
   <div class="box">
     <h1 id="t">بندخل الجروب…</h1>
     <p id="m">لحظة واحدة.</p>
-    <a id="go" href="/app.html" hidden>افتح التطبيق</a>
+    <a id="go" href="app.html" hidden>افتح التطبيق</a>
   </div>
 <script>
   var parts = location.pathname.split('/').filter(Boolean);
@@ -34,6 +34,7 @@
     document.getElementById('m').textContent = 'اتأكد من اللينك أو ارجع للتطبيق.';
     document.getElementById('go').hidden = false;
   } else {
+    var APP_URL=(location.pathname.indexOf('/join/')!==-1)?'../app.html':'app.html';
     var API_ORIGIN=(document.querySelector('meta[name="nadwa-api"]')||{}).content||'';
     var API_BASE=(location.hostname.indexOf('github.io')!==-1)?API_ORIGIN:'';
     var TOKEN_KEY='nadwa-token';
@@ -42,7 +43,7 @@
     try{var tk=localStorage.getItem(TOKEN_KEY); if(tk) H.authorization='Bearer '+tk;}catch(e){}
     fetch(API_BASE+'/api/join',{method:'POST',credentials:CREDS,headers:H,body:JSON.stringify({code:code})})
       .then(function(r){ return r.ok ? r.json() : r.json().catch(function(){return {};}).then(function(d){ throw new Error((d&&d.error&&(d.error.message||d.error.code))||'فشل الانضمام'); }); })
-      .then(function(){ location.replace('/app.html'); })
+      .then(function(){ location.replace(APP_URL); })
       .catch(function(e){ fail(e.message || 'فشل الانضمام'); });
   }
 </script>
