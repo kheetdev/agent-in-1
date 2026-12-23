@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="nadwa-api" content="https://8111-agriccvo2esbaz2qlzhdjw3pxy.instabox.tech">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>دخول — Agent in 1</title>
 <meta name="theme-color" content="#0f0f0f">
@@ -50,7 +51,8 @@
   // The app talks to the API on another origin when it is served from a static host (GitHub
   // Pages has no server of its own), so the API base and the bearer token are set here and
   // the app picks the token up from localStorage.
-  var API_BASE = (location.hostname.indexOf('github.io') !== -1) ? 'https://8111-agriccvo2esbaz2qlzhdjw3pxy.instabox.tech' : '';
+  var API_ORIGIN = (document.querySelector('meta[name="nadwa-api"]')||{}).content || '';
+  var API_BASE = (location.hostname.indexOf('github.io') !== -1) ? API_ORIGIN : '';
   var TOKEN_KEY = 'nadwa-token';
   function authHeaders(){ try{ var t=localStorage.getItem(TOKEN_KEY); return t ? {authorization:'Bearer '+t} : {}; }catch(e){ return {}; } }
   fetch(API_BASE+'/api/session',{credentials:'include',headers:authHeaders()}).then(function(r){ if(r.ok) location.replace('/app.html'); }).catch(function(){});

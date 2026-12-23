@@ -13,11 +13,10 @@
 import { SERVICE_NOTIFICATIONS_USER_ID } from '../../config';
 import { AR_LANGUAGE, AR_STRINGS } from './ar';
 
-// A static host (GitHub Pages) has no server to proxy /api, so the app calls the API on its
-// own origin there. Anywhere else the build-time value or the same-origin proxy is used.
-const STATIC_HOST_API = 'https://8111-agriccvo2esbaz2qlzhdjw3pxy.instabox.tech';
-export const API = import.meta.env.TG_NADWA_API
-  || (/\bgithub\.io$/.test(location.hostname) ? STATIC_HOST_API : '');
+// The API base lives in ./config so the origin is declared once.
+import { API } from './config';
+
+export { API };
 const TOKEN_KEY = 'nadwa-token';
 
 export function getToken() {
