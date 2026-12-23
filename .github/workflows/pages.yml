@@ -42,6 +42,35 @@ jobs:
           TELEGRAM_API_HASH: "00000000000000000000000000000000"
         run: npx vite build
 
+      # Safety notice: this is a preview build, not Telegram. A visitor must never
+      # be invited to type or scan real Telegram credentials into this page. Plain
+      # string injection so the app's own markup is left intact.
+      - name: Preview notice
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          path = Path('dist/index.html')
+          html = path.read_text(encoding='utf-8')
+
+          meta = '<meta name="robots" content="noindex, nofollow">'
+          if 'name="robots"' not in html:
+              html = html.replace('<head>', '<head>\n    ' + meta, 1)
+
+          banner = (
+              '<div style="position:fixed;top:0;left:0;right:0;width:100%;background:#111111;'
+              'color:#ffffff;z-index:2147483647;padding:10px 14px;box-sizing:border-box;'
+              'text-align:center;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;">'
+              'Preview build of Agent in 1 \u2014 not Telegram. '
+              'Do not enter a real Telegram account here.</div>'
+          )
+          if 'Preview build of Agent in 1' not in html:
+              html = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n    ' + banner, html, count=1)
+
+          path.write_text(html, encoding='utf-8')
+          PY
+
       # The app routes on the client. Pages answers unknown paths with 404, so the
       # same document is published as 404.html and the app takes over from there.
       - name: SPA fallback
