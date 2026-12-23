@@ -167,7 +167,10 @@
     if (!res.ok || !res.body) return offline();
     var sg = res.body.signup || {};
     signup.phone = !!sg.phone;
-    signup.inviteRequired = !!sg.invite_required;
+    // phone_invite_required is the flag that governs THIS path; invite_required only says
+    // that some path needs a code.
+    signup.inviteRequired = (sg.phone_invite_required !== undefined)
+      ? !!sg.phone_invite_required : !!sg.invite_required;
     if (!signup.phone) return inviteOnly();
     $('invite_wrap').hidden = !signup.inviteRequired;
     show('s_phone');
@@ -193,13 +196,22 @@
     ev.preventDefault();
     var err = $('e_phone'), btn = $('go_phone');
     err.textContent = '';
-    var phone = ($('phone').value || '').replace(/[\s\-()]/g,'').trim();
-    var invite = ($('invite').value || '').trim();
-    if (!/^\+?\d{8,15}$/.test(phone)){ err.textContent = 'اكتب رقم صحيح بالكود الدولي، مثال +201012345678'; return; }
+    // The server wants an international number with a leading +, and the invite code is
+    // compared as typed: strip spaces, dashes and brackets from the phone and normalise the
+    // code (trim, upper-case, no inner spaces) before either leaves the page.
+    var rawPhone = ($('phone').value || '').replace(/[\s\-()\u00A0]/g,'').trim();
+    var phone = rawPhone && rawPhone[0] !== '+' ? '+' + rawPhone.replace(/^\+/, '') : rawPhone;
+    var invite = ($('invite').value || '').replace(/[\s\u00A0]/g,'').toUpperCase();
+    if (invite) $('invite').value = invite;
+    if (!/^\+\d{8,15}$/.test(phone)){
+      err.textContent = 'اكتب رقم صحيح بالكود الدولي، مثال +201012345678'; return;
+    }
     if (!$('invite_wrap').hidden && !invite){ err.textContent = 'اكتب كود الدعوة'; return; }
     btn.disabled = true; btn.textContent = 'بيبعت…';
     var payload = { phone: phone };
-    if (invite) payload.invite = invite;
+    // The server reads the invite from `code` (or `invite_code`), not `invite`: sending it as
+    // `invite` answers 403 invite_required and creates no row.
+    if (invite) payload.code = invite;
     api('/api/signup/start', { method:'POST', body: JSON.stringify(payload) }).then(function(res){
       btn.disabled = false; btn.textContent = 'كمّل';
       if (res.ok && res.body){
@@ -214,9 +226,14 @@
         enterWait();
         return;
       }
-      var code = (res.body && res.body.error && res.body.error.code) || '';
-      if (code === 'invite_invalid' || code === 'invalid_invite') err.textContent = 'كود الدعوة مش صح.';
-      else if (code === 'invite_required' || res.status === 403) err.textContent = 'الحساب الجديد محتاج كود دعوة.';
+      var er = (res.body && res.body.error) || {};
+      var reason = er.reason || er.message || '';
+      var code = er.code || '';
+      if (reason === 'invite_required' || code === 'invite_required'){
+        err.textContent = invite ? 'كود الدعوة مش صح.' : 'الحساب الجديد محتاج كود دعوة.';
+        if (!invite) $('invite_wrap').hidden = false;
+      }
+      else if (res.status === 403) err.textContent = invite ? 'كود الدعوة مش صح.' : 'الحساب الجديد محتاج كود دعوة.';
       else if (res.status === 429) err.textContent = 'محاولات كتير. استنى شوية وجرّب تاني.';
       else err.textContent = msgOf(res, 'مقدرناش نبدأ التسجيل (' + res.status + ')');
     }).catch(function(){
@@ -263,8 +280,8 @@
         retry('الطلب ده انتهى. ابدأ من الأول بكود جديد.');
         return;
       }
-      if (res.status === 404 || st === 'expired'){
-        retry('الطلب ده انتهى. ابدأ من الأول بكود جديد.');
+      if (res.status === 404 || st === 'expired' || st === 'consumed' || st === 'superseded'){
+        retry('الطلب ده انتهى أو اتستعمل. ابدأ من الأول بكود جديد.');
         return;
       }
       if (st === 'dead' || st === 'locked' || st === 'blocked' || st === 'failed'){
@@ -321,8 +338,10 @@
         $('go_app').onclick = function(){ location.replace(APP_URL); };
         return;
       }
-      var code = (res.body && res.body.error && res.body.error.code) || '';
-      if (res.status === 409 && code === 'phone_mismatch')
+      var er2 = (res.body && res.body.error) || {};
+      var code = er2.code || '';
+      if (res.status === 404){ retry('الطلب ده انتهى. ابدأ من الأول بكود جديد.'); return; }
+      if (res.status === 409 && (code === 'phone_mismatch' || er2.reason === 'phone_mismatch'))
         err.textContent = 'الرقم اللي دُست بيه في تيليجرام مش الرقم اللي كتبته هنا. ابدأ من الأول بالرقم الصح.';
       else if (code === 'username_taken') err.textContent = 'اسم المستخدم ده متاخد. جرّب اسم تاني.';
       else if (code === 'expired' || code === 'signup_expired') err.textContent = 'الطلب ده انتهى. ابدأ من الأول.';

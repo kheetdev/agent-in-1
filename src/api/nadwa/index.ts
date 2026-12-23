@@ -187,7 +187,11 @@ function authorIdOf(m: Json) {
 function authorsAsUsers(rows: Json[]) {
   const byId: Record<string, Json> = {};
   rows.forEach((m) => {
-    const id = `user${authorIdOf(m)}`;
+    // A row with no author id would create a phantom peer named «عضو»; better to emit none and
+    // let the message render without a name than to attribute it to somebody who does not exist.
+    const raw = authorIdOf(m);
+    if (!raw) return;
+    const id = `user${raw}`;
     if (byId[id]) return;
     byId[id] = {
       id,
@@ -202,7 +206,9 @@ function authorsAsUsers(rows: Json[]) {
 function emitAuthors(rows: Json[]) {
   const seen: Record<string, boolean> = {};
   rows.forEach((m) => {
-    const id = `user${authorIdOf(m)}`;
+    const raw = authorIdOf(m);
+    if (!raw) return;
+    const id = `user${raw}`;
     if (seen[id]) return;
     seen[id] = true;
     emit({
@@ -544,10 +550,18 @@ const methods = {
   },
 
   async sendMessage({ chat, text, localId }: Json) {
+    await ensureSelfId();
     const id = groupIdForChat(chat.id);
     const out = await call(`/api/groups/${id}/messages`, {
       method: 'POST',
-      body: JSON.stringify({ text, opKey: `tg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }),
+      // A message stored without its author comes back after a reload attributed to nobody, and
+      // the app then shows a placeholder name. Send the identity with the text so the row keeps it.
+      body: JSON.stringify({
+        text,
+        opKey: `tg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        author_id: selfId,
+        authorId: selfId,
+      }),
     });
     const message = buildMessage(out.message, chat.id);
     // The composer keeps a local message until the send succeeds, so the success update is
