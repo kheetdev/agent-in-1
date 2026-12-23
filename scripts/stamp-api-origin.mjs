@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const PLACEHOLDER = '__NADWA_API_ORIGIN__';
 const configPath = 'src/api/nadwa/config.ts';
-const targetPath = 'dist/login/index.html';
+const targets = ['dist/login/index.html', 'dist/join/index.html', 'dist/404.html'];
 
 const config = readFileSync(configPath, 'utf8');
 const match = config.match(/NADWA_API_ORIGIN\s*=\s*['"]([^'"]+)['"]/);
@@ -20,18 +20,20 @@ if (!match) {
 }
 const origin = match[1];
 
-if (!existsSync(targetPath)) {
-  console.error(`stamp-api-origin: ${targetPath} is missing — copy login.html there first`);
-  process.exit(1);
+for (const targetPath of targets) {
+  if (!existsSync(targetPath)) {
+    console.error(`stamp-api-origin: ${targetPath} is missing — copy the pages there first`);
+    process.exit(1);
+  }
+
+  const html = readFileSync(targetPath, 'utf8');
+  const stamped = html.split(PLACEHOLDER).join(origin);
+  writeFileSync(targetPath, stamped);
+
+  if (stamped.includes(PLACEHOLDER)) {
+    console.error(`stamp-api-origin: placeholder still present in ${targetPath}`);
+    process.exit(1);
+  }
+
+  console.log(`stamp-api-origin: ${origin} -> ${targetPath}`);
 }
-
-const html = readFileSync(targetPath, 'utf8');
-const stamped = html.split(PLACEHOLDER).join(origin);
-writeFileSync(targetPath, stamped);
-
-if (stamped.includes(PLACEHOLDER)) {
-  console.error('stamp-api-origin: placeholder still present after stamping');
-  process.exit(1);
-}
-
-console.log(`stamp-api-origin: ${origin} -> ${targetPath}`);

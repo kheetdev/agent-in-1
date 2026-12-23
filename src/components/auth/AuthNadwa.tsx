@@ -1,6 +1,6 @@
 import { useState } from '../../lib/teact/teact';
 
-import { API } from '../../api/nadwa/config';
+import { apiFetch } from '../../api/nadwa/http';
 import { setToken } from '../../api/nadwa';
 
 import './Auth.scss';
@@ -22,9 +22,8 @@ const AuthNadwa = () => {
       // Same origin the rest of the app uses. Cross-origin the API sends no
       // Access-Control-Allow-Credentials, so the request is uncredentialed there and the
       // token it returns is what carries the session.
-      const res = await fetch(`${API}/api/login`, {
+      const res = await apiFetch('/api/login', {
         method: 'POST',
-        credentials: API ? 'omit' : 'include',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });

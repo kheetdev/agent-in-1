@@ -46,6 +46,7 @@ import SimBindScreen from './main/SimBindScreen.async';
 import Transition from './ui/Transition';
 
 import styles from './App.module.scss';
+import { apiFetch } from '../api/nadwa/http';
 
 type StateProps = {
   authState: GlobalState['auth']['state'];
@@ -208,7 +209,7 @@ const App = ({
 
   useEffect(() => {
     // Agent in 1: once a session exists, start the provider so the app leaves the sign-in screen.
-    fetch('/api/session', { credentials: 'include' })
+    apiFetch('/api/session')
       .then((res) => { if (res.ok) getActions().initApi(); })
       .catch(() => {});
   }, []);
