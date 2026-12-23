@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="nadwa-api" content="__NADWA_API_ORIGIN__">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تسجيل — Agent in 1</title>
+<meta name="theme-color" content="#0f0f0f">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(120% 90% at 50% 0%,#1b1730 0%,#0f0f0f 55%);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;padding:24px;color:#fff}
+  .card{width:100%;max-width:390px;background:#17171a;border:1px solid #26262a;border-radius:18px;
+    padding:34px 26px 28px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .mark{width:52px;height:52px;border-radius:15px;background:linear-gradient(160deg,#9a8bf0,#6f5bd6);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;margin:0 auto 18px;
+    box-shadow:0 8px 22px rgba(135,116,225,.35)}
+  h1{margin:0 0 6px;font-size:23px;font-weight:700;text-align:center;letter-spacing:.2px}
+  .sub{margin:0 0 24px;font-size:14px;color:#9c9ca4;text-align:center;line-height:1.7}
+  label{display:block;font-size:13px;color:#9c9ca4;margin:0 0 7px}
+  input{width:100%;height:48px;padding:0 14px;margin:0 0 16px;border-radius:12px;border:1px solid #2e2e33;
+    background:#101012;color:#fff;font-size:16px;outline:none;transition:border-color .15s;direction:ltr;text-align:left}
+  input:focus{border-color:#8774e1;box-shadow:0 0 0 3px rgba(135,116,225,.15)}
+  .err{min-height:20px;font-size:13px;color:#ff6b6b;margin:0 0 10px;line-height:1.6}
+  .ok{min-height:20px;font-size:13px;color:#6bd6a0;margin:0 0 10px}
+  button{width:100%;height:48px;border:0;border-radius:12px;background:#8774e1;color:#fff;font-size:16px;
+    font-weight:600;cursor:pointer;transition:background .15s,opacity .15s;font-family:inherit}
+  button:hover:not(:disabled){background:#9683ea}
+  button:disabled{opacity:.5;cursor:default}
+  button.ghost{background:transparent;border:1px solid #33333a;color:#c9c9d1;margin-top:10px}
+  button.ghost:hover:not(:disabled){background:#1d1d21}
+  .state{display:none}
+  .state.on{display:block}
+  .step{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 20px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#33333a}
+  .dot.on{background:#8774e1}
+  .wait{background:#101012;border:1px solid #2e2e33;border-radius:12px;padding:16px;margin:0 0 16px;text-align:center}
+  .wait .big{font-size:15px;color:#e8e8ee;margin:0 0 6px;line-height:1.7}
+  .wait .small{font-size:13px;color:#8a8a92;margin:0;line-height:1.7}
+  .link{display:block;word-break:break-all;font-size:12px;color:#9c9ca4;direction:ltr;text-align:center;
+    margin:10px 0 0;font-family:ui-monospace,Menlo,monospace}
+  .foot{margin-top:26px;text-align:center;font-size:13px;color:#5c5c63}
+  .foot a{color:#9c9ca4;text-decoration:none}
+  .foot a:hover{color:#c9c9d1}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark">A1</div>
+  <h1>Agent in 1</h1>
+  <p class="sub" id="sub">اعمل حسابك</p>
+
+  <div class="step" id="steps">
+    <span class="dot on" id="d1"></span><span class="dot" id="d2"></span><span class="dot" id="d3"></span>
+  </div>
+
+  <!-- 0: loading / no server -->
+  <div class="state on" id="s_boot">
+    <p class="sub" style="margin:0">بنتأكد من السيرفر…</p>
+  </div>
+
+  <!-- 1: phone -->
+  <div class="state" id="s_phone">
+    <form id="f_phone" novalidate>
+      <label for="phone">رقم الموبايل</label>
+      <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+20 10 1234 5678" spellcheck="false">
+      <div id="invite_wrap" hidden>
+        <label for="invite">كود الدعوة</label>
+        <input id="invite" name="invite" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="INVITE-CODE">
+      </div>
+      <div class="err" id="e_phone" role="alert"></div>
+      <button type="submit" id="go_phone">كمّل</button>
+    </form>
+  </div>
+
+  <!-- 2: waiting -->
+  <div class="state" id="s_wait">
+    <div class="wait">
+      <p class="big">افتح <span id="wait_bot">بوت تيليجرام بتاعنا</span> من الزرار ده</p>
+      <p class="small">دوس «افتح تيليجرام» وابعت للبوت الرسالة اللي هتلاقيها جاهزة، وارجع هنا. الشاشة دي بتتابع لوحدها.</p>
+      <p class="link" id="link_text"></p>
+    </div>
+    <button id="go_tg">افتح تيليجرام</button>
+    <button class="ghost" id="go_again">مش لاقي البوت؟ ابدأ من الأول</button>
+    <div class="err" id="e_wait" role="alert"></div>
+    <p class="ok" id="ok_wait"></p>
+  </div>
+
+  <!-- 3: verified -> finish account -->
+  <div class="state" id="s_finish">
+    <p class="sub" id="verified_line" style="color:#6bd6a0">اتأكد رقمك، كمّل بياناتك.</p>
+    <form id="f_finish" novalidate>
+      <label for="username">اسم المستخدم</label>
+      <input id="username" name="username" autocomplete="username" spellcheck="false" autocapitalize="none">
+      <label for="password">كلمة المرور</label>
+      <input id="password" name="password" type="password" autocomplete="new-password">
+      <label for="display_name">الاسم الظاهر</label>
+      <input id="display_name" name="display_name" autocomplete="name">
+      <div class="err" id="e_finish" role="alert"></div>
+      <button type="submit" id="go_finish">إنشاء الحساب</button>
+    </form>
+  </div>
+
+  <!-- 4: done -->
+  <div class="state" id="s_done">
+    <p class="sub" style="color:#6bd6a0;margin-bottom:18px">اتأكد رقمك، حسابك بقى مفعّل.</p>
+    <button id="go_app">ادخل التطبيق</button>
+  </div>
+
+  <!-- 5: dead end / expired -->
+  <div class="state" id="s_retry">
+    <p class="sub" id="retry_line"></p>
+    <button id="go_restart">ابدأ من الأول</button>
+  </div>
+</div>
+<p class="foot"><a href="../">عن Agent in 1</a></p>
+
+<script>
+(function(){
+  // ---- API plumbing (same rules as login.html) ----
+  var API_ORIGIN = (document.querySelector('meta[name="nadwa-api"]')||{}).content || '';
+  var API_BASE = (location.hostname.indexOf('github.io') !== -1) ? API_ORIGIN : '';
+  var qs = new URLSearchParams(location.search);
+  if (qs.get('api')) API_BASE = qs.get('api');                 // dev/testing only
+  var CREDS = API_BASE ? 'omit' : 'include';
+  var TOKEN_KEY = 'nadwa-token';
+  var APP_URL = (qs.get('app') || '../app.html');
+  var POLL_MS = 3000, POLL_MAX_MS = 10*60*1000;
+
+  function $(id){ return document.getElementById(id); }
+  function show(id){
+    ['s_boot','s_phone','s_wait','s_finish','s_done','s_retry'].forEach(function(k){
+      $(k).classList.toggle('on', k === id);
+    });
+    var n = {s_phone:1, s_wait:2, s_finish:3, s_done:3, s_retry:1, s_boot:0}[id] || 0;
+    $('steps').style.display = n ? 'flex' : 'none';
+    $('d1').classList.toggle('on', n>=1);
+    $('d2').classList.toggle('on', n>=2);
+    $('d3').classList.toggle('on', n>=3);
+  }
+  function api(path, opts){
+    opts = opts || {};
+    opts.credentials = CREDS;
+    opts.headers = Object.assign({'content-type':'application/json'}, opts.headers || {});
+    return fetch(API_BASE + path, opts).then(function(r){
+      return r.text().then(function(txt){
+        var body = null; try { body = txt ? JSON.parse(txt) : null; } catch(e) { body = null; }
+        return { ok: r.ok, status: r.status, body: body, raw: txt };
+      });
+    });
+  }
+  function msgOf(res, fallback){
+    var b = res && res.body;
+    if (b && b.error) return (b.error.message || b.error.code || fallback);
+    if (b && typeof b.message === 'string') return b.message;
+    return fallback;
+  }
+  function saveToken(t){
+    try { if (t) localStorage.setItem(TOKEN_KEY, t); } catch(e){}
+  }
+
+  var signup = { id:null, phone:null, invite:null, deepLink:null, poll:null, startedAt:0 };
+
+  // ---- 0: read the server's signup mode ----
+  api('/api/health').then(function(res){
+    if (!res.ok || !res.body) return offline();
+    var sg = res.body.signup || {};
+    signup.phone = !!sg.phone;
+    signup.inviteRequired = !!sg.invite_required;
+    if (!signup.phone) return inviteOnly();
+    $('invite_wrap').hidden = !signup.inviteRequired;
+    show('s_phone');
+    $('phone').focus();
+  }).catch(offline);
+
+  function offline(){
+    // No answer from the server: never guess, never a blank screen. The invite form is the
+    // path that still works without a live signup service.
+    $('sub').textContent = 'مش قادرين نوصل للسيرفر دلوقتي، جرّب تاني كمان شوية.';
+    $('invite_wrap').hidden = false;
+    signup.phone = false;
+    show('s_phone');
+  }
+  function inviteOnly(){
+    $('sub').textContent = 'التسجيل بالرقم مش شغال دلوقتي. اكتب كود الدعوة بتاعك.';
+    $('invite_wrap').hidden = false;
+    show('s_phone');
+  }
+
+  // ---- 1: phone -> start ----
+  $('f_phone').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var err = $('e_phone'), btn = $('go_phone');
+    err.textContent = '';
+    var phone = ($('phone').value || '').replace(/[\s\-()]/g,'').trim();
+    var invite = ($('invite').value || '').trim();
+    if (!/^\+?\d{8,15}$/.test(phone)){ err.textContent = 'اكتب رقم صحيح بالكود الدولي، مثال +201012345678'; return; }
+    if (!$('invite_wrap').hidden && !invite){ err.textContent = 'اكتب كود الدعوة'; return; }
+    btn.disabled = true; btn.textContent = 'بيبعت…';
+    var payload = { phone: phone };
+    if (invite) payload.invite = invite;
+    api('/api/signup/start', { method:'POST', body: JSON.stringify(payload) }).then(function(res){
+      btn.disabled = false; btn.textContent = 'كمّل';
+      if (res.ok && res.body){
+        var sg = res.body.signup || {};
+        signup.id = sg.id || res.body.signup_id || res.body.id || null;
+        signup.phone = phone; signup.invite = invite || null;
+        signup.deepLink = res.body.deep_link || (res.body.bot && res.body.bot.url) || '';
+        signup.botName = (res.body.bot && res.body.bot.username) || '';
+        signup.expiresIn = Number(sg.expires_in || res.body.expires_in || 0) || 0;
+        signup.expiresAt = sg.expires_at ? Date.parse(sg.expires_at) : 0;
+        if (!signup.id){ err.textContent = 'السيرفر رد بدون رقم تسجيل، جرّب تاني.'; return; }
+        enterWait();
+        return;
+      }
+      var code = (res.body && res.body.error && res.body.error.code) || '';
+      if (code === 'invite_invalid' || code === 'invalid_invite') err.textContent = 'كود الدعوة مش صح.';
+      else if (code === 'invite_required' || res.status === 403) err.textContent = 'الحساب الجديد محتاج كود دعوة.';
+      else if (res.status === 429) err.textContent = 'محاولات كتير. استنى شوية وجرّب تاني.';
+      else err.textContent = msgOf(res, 'مقدرناش نبدأ التسجيل (' + res.status + ')');
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = 'كمّل';
+      err.textContent = 'مفيش اتصال بالسيرفر. جرّب تاني.';
+    });
+  });
+
+  // ---- 2: waiting ----
+  function enterWait(){
+    show('s_wait');
+    $('e_wait').textContent = ''; $('ok_wait').textContent = '';
+    $('link_text').textContent = signup.deepLink || '';
+    $('wait_bot').textContent = signup.botName ? ('@' + signup.botName) : 'بوت تيليجرام بتاعنا';
+    $('go_tg').disabled = !signup.deepLink;
+    $('go_tg').onclick = function(){
+      if (signup.deepLink) window.open(signup.deepLink, '_blank', 'noopener');
+    };
+    $('go_again').onclick = restart;
+    signup.startedAt = Date.now();
+    signup.deadline = signup.expiresAt || (signup.expiresIn ? Date.now() + signup.expiresIn*1000 : 0);
+    $('ok_wait').textContent = 'مستنيين الكود يوصل للبوت…';
+    schedulePoll(0);
+  }
+  function schedulePoll(delay){
+    clearTimeout(signup.poll);
+    signup.poll = setTimeout(pollOnce, delay);
+  }
+  function pollOnce(){
+    if (document.hidden){ schedulePoll(POLL_MS); return; }        // don't poll in a hidden tab
+    if (signup.deadline && Date.now() > signup.deadline){
+      retry('الطلب ده انتهى. ابدأ من الأول بكود جديد.');
+      return;
+    }
+    if (Date.now() - signup.startedAt > POLL_MAX_MS){
+      $('ok_wait').textContent = '';
+      $('e_wait').textContent = 'خلص الوقت. ابدأ من الأول.';
+      return;
+    }
+    api('/api/signup/status/' + encodeURIComponent(signup.id)).then(function(res){
+      var st = ((res.body && (res.body.status || (res.body.signup && res.body.signup.status))) || '').toLowerCase();
+      var sg2 = (res.body && res.body.signup) || {};
+      if (sg2.expires_at && Date.parse(sg2.expires_at) < Date.now() && st !== 'verified'){
+        retry('الطلب ده انتهى. ابدأ من الأول بكود جديد.');
+        return;
+      }
+      if (res.status === 404 || st === 'expired'){
+        retry('الطلب ده انتهى. ابدأ من الأول بكود جديد.');
+        return;
+      }
+      if (st === 'dead' || st === 'locked' || st === 'blocked' || st === 'failed'){
+        retry('محاولات كتير على الطلب ده. استنى شوية وابدأ من الأول.');
+        return;
+      }
+      if (st === 'verified' || st === 'confirmed' || st === 'complete'){
+        clearTimeout(signup.poll);
+        $('ok_wait').textContent = 'اتأكد رقمك.';
+        show('s_finish');
+        $('username').focus();
+        return;
+      }
+      // pending (or a status we don't know yet): say the truth, keep waiting
+      $('ok_wait').textContent = 'لسه مستنيين… ابعت الرسالة للبوت وارجع.';
+      schedulePoll(POLL_MS);
+    }).catch(function(){
+      $('ok_wait').textContent = 'مش قادرين نسأل السيرفر دلوقتي. بنحاول تاني…';
+      schedulePoll(POLL_MS * 2);
+    });
+  }
+  function retry(line){
+    clearTimeout(signup.poll);
+    $('retry_line').textContent = line;
+    show('s_retry');
+    $('go_restart').onclick = restart;
+  }
+  function restart(){
+    clearTimeout(signup.poll);
+    signup.id = null; signup.deepLink = null;
+    $('e_phone').textContent = ''; $('e_wait').textContent = ''; $('ok_wait').textContent = '';
+    $('sub').textContent = 'اعمل حسابك';
+    show('s_phone');
+  }
+
+  // ---- 3: finish ----
+  $('f_finish').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var err = $('e_finish'), btn = $('go_finish');
+    err.textContent = '';
+    var username = ($('username').value || '').trim();
+    var password = $('password').value || '';
+    var display = ($('display_name').value || '').trim();
+    if (username.length < 3){ err.textContent = 'اسم المستخدم ٣ حروف على الأقل.'; return; }
+    if (password.length < 6){ err.textContent = 'كلمة المرور ٦ حروف على الأقل.'; return; }
+    btn.disabled = true; btn.textContent = 'بينشئ…';
+    api('/api/signup/complete', { method:'POST', body: JSON.stringify({
+      signup_id: signup.id, username: username, password: password, display_name: display || username
+    })}).then(function(res){
+      btn.disabled = false; btn.textContent = 'إنشاء الحساب';
+      if (res.ok){
+        saveToken(res.body && (res.body.token || (res.body.session && res.body.session.token)));
+        show('s_done');
+        $('go_app').onclick = function(){ location.replace(APP_URL); };
+        return;
+      }
+      var code = (res.body && res.body.error && res.body.error.code) || '';
+      if (res.status === 409 && code === 'phone_mismatch')
+        err.textContent = 'الرقم اللي دُست بيه في تيليجرام مش الرقم اللي كتبته هنا. ابدأ من الأول بالرقم الصح.';
+      else if (code === 'username_taken') err.textContent = 'اسم المستخدم ده متاخد. جرّب اسم تاني.';
+      else if (code === 'expired' || code === 'signup_expired') err.textContent = 'الطلب ده انتهى. ابدأ من الأول.';
+      else err.textContent = msgOf(res, 'مقدرناش نعمل الحساب (' + res.status + ')');
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = 'إنشاء الحساب';
+      err.textContent = 'مفيش اتصال بالسيرفر. جرّب تاني.';
+    });
+  });
+
+  window.addEventListener('beforeunload', function(){ clearTimeout(signup.poll); });
+})();
+</script>
+</body>
+</html>

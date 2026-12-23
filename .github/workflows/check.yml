@@ -37,14 +37,15 @@ jobs:
       - name: Restructure dist (dry run, same steps as the deploy)
         run: |
           set -e
-          if [ ! -f landing.html ] || [ ! -f login.html ] || [ ! -f join.html ]; then
-            echo "landing.html, login.html or join.html is missing on this branch; skipping the restructure dry run."
+          if [ ! -f landing.html ] || [ ! -f login.html ] || [ ! -f join.html ] || [ ! -f signup.html ]; then
+            echo "landing.html, login.html, join.html or signup.html is missing on this branch; skipping the restructure dry run."
             exit 0
           fi
           mv dist/index.html dist/app.html
           cp landing.html dist/index.html
-          mkdir -p dist/login dist/join
+          mkdir -p dist/login dist/join dist/signup
           cp login.html dist/login/index.html
+          cp signup.html dist/signup/index.html
           cp join.html dist/join/index.html
           cp join.html dist/404.html
           node scripts/stamp-api-origin.mjs

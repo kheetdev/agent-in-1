@@ -55,8 +55,10 @@ jobs:
           set -e
           mv dist/index.html dist/app.html
           cp landing.html dist/index.html
-          mkdir -p dist/login dist/join
+          mkdir -p dist/login dist/join dist/signup
           cp login.html dist/login/index.html
+          # The sign-up page is a plain page like the login one; the stamp fills its origin below.
+          cp signup.html dist/signup/index.html
           cp join.html dist/join/index.html
           # Unknown paths show the invite page rather than a host error page.
           cp join.html dist/404.html

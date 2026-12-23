@@ -5,12 +5,12 @@
 // the page is copied into dist, so changing the origin never means editing two files.
 //
 // Usage: node scripts/stamp-api-origin.mjs   (after `vite build` and after login.html is
-// copied to dist/login/index.html)
+// copied to dist/login/index.html, and signup.html to dist/signup/index.html)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const PLACEHOLDER = '__NADWA_API_ORIGIN__';
 const configPath = 'src/api/nadwa/config.ts';
-const targets = ['dist/login/index.html', 'dist/join/index.html', 'dist/404.html'];
+const targets = ['dist/login/index.html', 'dist/signup/index.html', 'dist/join/index.html', 'dist/404.html'];
 
 const config = readFileSync(configPath, 'utf8');
 const match = config.match(/NADWA_API_ORIGIN\s*=\s*['"]([^'"]+)['"]/);
