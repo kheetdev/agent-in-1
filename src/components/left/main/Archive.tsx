@@ -92,7 +92,9 @@ const Archive = ({
   const archiveUnreadCount = unreadCounters[ARCHIVED_FOLDER_ID]?.chatsCount;
 
   const previewItems = useMemo(() => {
-    if (!orderedChatIds?.length) return lang('Loading');
+    // Our adapter reports no archived chats, so the folder manager never fills ARCHIVED_FOLDER_ID.
+    // Without this guard the row renders "Loading" forever on every screen.
+    if (!orderedChatIds?.length) return undefined;
 
     const global = getGlobal();
 
