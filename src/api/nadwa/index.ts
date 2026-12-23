@@ -231,7 +231,16 @@ function buildUser(u: Json) {
   };
 }
 
-function buildChat(g: Json) {
+function buildChat(g: Json): {
+  id: string;
+  type: string;
+  title: any;
+  membersCount: any;
+  isMin: boolean;
+  isCreator?: boolean;
+  canSendMessages?: boolean;
+  lastMessage?: unknown;
+} {
   const kind = g.type || g.kind || 'group';
   const isChannel = kind === 'channel' || g.is_channel;
   const isDm = kind === 'dm' || kind === 'bot' || g.is_bot;
