@@ -8,16 +8,26 @@
 // Slice 1: sign in, chat list, one chat's messages, send a message.
 // Everything else is intentionally absent; the screens that call it are cut from the app.
 
-const API = ''; // same origin as the page
+// The app runs on a static origin (github.io) and our API lives elsewhere, so the session
+// travels as a bearer token in this app's own storage, never as a cross-site cookie.
+const API = import.meta.env.TG_NADWA_API || 'https://8111-agriccvo2esbaz2qlzhdjw3pxy.instabox.tech';
+const TOKEN_KEY = 'nadwa-token';
+
+export function getToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+}
+export function setToken(token: string) {
+  try { token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY); } catch { /* storage blocked */ }
+}
 
 type Json = any;
 
 async function call(path: string, init?: RequestInit): Promise<Json> {
-  const res = await fetch(`${API}${path}`, {
-    credentials: 'same-origin',
-    headers: init?.body ? { 'content-type': 'application/json' } : undefined,
-    ...init,
-  });
+  const token = getToken();
+  const headers: Record<string, string> = {};
+  if (init?.body) headers['content-type'] = 'application/json';
+  if (token) headers.authorization = `Bearer ${token}`;
+  const res = await fetch(`${API}${path}`, { ...init, headers: { ...headers, ...(init?.headers as any) } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err: any = new Error((data.error && (data.error.reason || data.error.code)) || 'request_failed');

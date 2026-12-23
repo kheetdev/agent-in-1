@@ -9,11 +9,23 @@
 // Call seedAuthCache() as the first thing in src/index.tsx, before the app module loads.
 
 import { GLOBAL_STATE_CACHE_KEY } from '../../util/multiaccount';
+import { setToken } from './index';
 
 const SEEDED = 'nadwa-auth-seeded';
 const READY = 'authorizationStateReady';
 
 export function seedAuthCache() {
+  // The sign-in link lands here as /#t=<session token>: keep it, then strip it from the
+  // URL so it is not left in history, a bookmark or a shared link.
+  try {
+    const hash = location.hash || '';
+    const match = hash.match(/(?:^#|&)t=([^&]+)/);
+    if (match) {
+      setToken(decodeURIComponent(match[1]));
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } catch { /* storage blocked */ }
+
   try {
     const raw = localStorage.getItem(GLOBAL_STATE_CACHE_KEY);
     let cached: any = null;
@@ -38,3 +50,7 @@ export function seedAuthCache() {
     // storage blocked: the app falls back to its own auth screen
   }
 }
+
+// Runs on import, so a single `import './api/nadwa/boot';` ahead of the app's startup
+// modules is all the wiring the entry file needs.
+seedAuthCache();

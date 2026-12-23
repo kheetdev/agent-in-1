@@ -3,6 +3,8 @@ import { getPendingWebLogin } from './util/routing';
 import { webLoginHandoffPromise } from './util/webLoginHandoff';
 import './util/handleError';
 import './util/setupServiceWorker';
+// Nadwa: seed the cached auth state from our session before the global store reads it.
+import './api/nadwa/boot';
 import './global/init';
 
 import TeactDOM from './lib/teact/teact-dom';
