@@ -29,12 +29,15 @@
     document.getElementById('m').textContent = msg;
     document.getElementById('go').hidden = false;
   }
+  // One definition of where the app lives: the static "افتح التطبيق" link and the JS
+  // redirect must resolve to the same URL, from /join/ and from the deploy root (404.html).
+  var APP_URL=(location.pathname.indexOf('/join/')!==-1)?'../app.html':'app.html';
+  document.getElementById('go').href = APP_URL;
   if (!code) {
     document.getElementById('t').textContent = 'الصفحة مش موجودة';
     document.getElementById('m').textContent = 'اتأكد من اللينك أو ارجع للتطبيق.';
     document.getElementById('go').hidden = false;
   } else {
-    var APP_URL=(location.pathname.indexOf('/join/')!==-1)?'../app.html':'app.html';
     var API_ORIGIN=(document.querySelector('meta[name="nadwa-api"]')||{}).content||'';
     var API_BASE=(location.hostname.indexOf('github.io')!==-1)?API_ORIGIN:'';
     var TOKEN_KEY='nadwa-token';
