@@ -177,15 +177,22 @@ export function callApi(name: string, ...args: Json[]): Promise<Json> {
 
 // The app's reducers look users up by id, so every author a message names has to exist
 // in the store before the message does.
+// The API can spell this camelCase or snake_case. Reading only one spelling made every row
+// collapse into a single peer `userundefined`, so a message's senderId never matched the peer
+// the avatar is drawn from — the avatar rendered with no peer and reserved no space.
+function authorIdOf(m: Json) {
+  return m.authorId ?? m.author_id ?? m.author?.id ?? '';
+}
+
 function authorsAsUsers(rows: Json[]) {
   const byId: Record<string, Json> = {};
   rows.forEach((m) => {
-    const id = `user${m.author_id}`;
+    const id = `user${authorIdOf(m)}`;
     if (byId[id]) return;
     byId[id] = {
       id,
       type: 'userTypeRegular',
-      firstName: m.author_name || (m.authorType === 'agent' ? 'وكيل' : 'عضو'),
+      firstName: m.author_name || m.authorName || (m.authorType === 'agent' ? 'وكيل' : 'عضو'),
       isMin: false,
     };
   });
@@ -195,7 +202,7 @@ function authorsAsUsers(rows: Json[]) {
 function emitAuthors(rows: Json[]) {
   const seen: Record<string, boolean> = {};
   rows.forEach((m) => {
-    const id = `user${m.author_id}`;
+    const id = `user${authorIdOf(m)}`;
     if (seen[id]) return;
     seen[id] = true;
     emit({
@@ -204,7 +211,7 @@ function emitAuthors(rows: Json[]) {
       user: {
         id,
         type: 'userTypeRegular',
-        firstName: m.author_name || (m.authorType === 'agent' ? 'وكيل' : 'عضو'),
+        firstName: m.author_name || m.authorName || (m.authorType === 'agent' ? 'وكيل' : 'عضو'),
         isMin: false,
       },
     } as any);
@@ -262,7 +269,7 @@ function buildMessage(m: Json, chatId: string) {
   // account may be an agent. Compare as strings because the API can hand one side a number and
   // the other a string; a strict compare left every message incoming, so Telegram's own layout
   // pushed every bubble to one side.
-  const mine = selfId !== '' && String(m.authorId) === String(selfId);
+  const mine = selfId !== '' && String(authorIdOf(m)) === String(selfId);
   const attachment = m.attachment || (Array.isArray(m.attachments) ? m.attachments[0] : undefined);
   const text = m.text || (attachment ? `[${attachment.name || attachment.type || 'ملف'}]` : '');
   return {
@@ -271,7 +278,7 @@ function buildMessage(m: Json, chatId: string) {
     seq: m.seq,
     threadId: -1, // MAIN_THREAD_ID
     date: Math.floor(new Date(m.createdAt || m.created_at).getTime() / 1000) || Math.floor(Date.now() / 1000),
-    senderId: `user${m.authorId}`,
+    senderId: `user${authorIdOf(m)}`,
     text,
     content: { text: { text } },
     isOutgoing: mine,
@@ -399,7 +406,7 @@ const methods = {
     sorted.forEach((g: Json) => {
       if (!g.last_message) return;
       const chatId = chatIdForGroup(g.id);
-      const m = buildMessage({ ...g.last_message, authorName: g.last_message.author_name }, chatId);
+      const m = buildMessage({ ...g.last_message, authorName: g.last_message.author_name || g.last_message.authorName }, chatId);
       lastMessageByChatId[chatId] = m.id;
       messages.push(m);
     });
