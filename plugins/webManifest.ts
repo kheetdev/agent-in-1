@@ -68,8 +68,8 @@ function buildManifest(id: string | undefined, isProductionApp: boolean, icons: 
         files: [{ name: 'files', accept: '*/*' }],
       },
     },
-    theme_color: '#212121',
-    background_color: '#ffffff',
+    theme_color: '#0f0f0f',
+    background_color: '#0f0f0f',
     display: 'standalone',
   }, undefined, 2);
 }
