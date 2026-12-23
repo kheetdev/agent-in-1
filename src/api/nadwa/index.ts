@@ -10,7 +10,7 @@
 
 // The app runs on a static origin (github.io) and our API lives elsewhere, so the session
 // travels as a bearer token in this app's own storage, never as a cross-site cookie.
-const API = import.meta.env.TG_NADWA_API || 'https://8111-agriccvo2esbaz2qlzhdjw3pxy.instabox.tech';
+export const API = import.meta.env.TG_NADWA_API || 'https://8111-agriccvo2esbaz2qlzhdjw3pxy.instabox.tech';
 const TOKEN_KEY = 'nadwa-token';
 
 export function getToken() {

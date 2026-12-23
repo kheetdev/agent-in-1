@@ -9,7 +9,7 @@
 // Call seedAuthCache() as the first thing in src/index.tsx, before the app module loads.
 
 import { GLOBAL_STATE_CACHE_KEY } from '../../util/multiaccount';
-import { setToken } from './index';
+import { API, setToken } from './index';
 
 const SEEDED = 'nadwa-auth-seeded';
 const READY = 'authorizationStateReady';
@@ -34,7 +34,7 @@ export function seedAuthCache() {
     if (cached && cached.auth && cached.auth.state === READY) return; // already authorized
     if (sessionStorage.getItem(SEEDED)) return; // one attempt per tab, never a loop
 
-    fetch('/api/session', { credentials: 'same-origin' })
+    fetch(`${API}/api/session`, { headers: { authorization: `Bearer ${localStorage.getItem('nadwa-token') || ''}` } })
       .then((res) => (res.ok ? res.json() : null))
       .then((session) => {
         if (!session || !session.user) return;
