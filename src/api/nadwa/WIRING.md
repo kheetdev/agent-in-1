@@ -27,6 +27,22 @@ export function callApi<T extends keyof Methods>(fnName: T, ...args: MethodArgs<
 
 `cancelApiProgress` stays as it is.
 
+## 1b. Boot-time auth (slice 2)
+
+The app reads its cached global state before `initApi` runs, so an `authorizationStateReady`
+emitted from the provider arrives too late and the first render is still the Telegram login
+screen. `src/api/nadwa/boot.ts` fixes that on the main thread: it probes `/api/session`,
+writes `authorizationStateReady` into the cached global state, and reloads once per tab. The
+reload is what makes the patched cache take effect.
+
+Wire it as the first import in `src/index.tsx`, before anything from the app loads:
+
+```ts
+import { seedAuthCache } from './api/nadwa/boot';
+
+seedAuthCache();
+```
+
 ## 2. What slice 1 covers
 
 | Flow | Method | Our API |
