@@ -61,6 +61,14 @@ jobs:
           # Unknown paths show the invite page rather than a host error page.
           cp join.html dist/404.html
 
+      # The origin is declared once, in src/api/nadwa/config.ts. login.html carries a
+      # placeholder instead of a copy, and this stamps the copied page from that one
+      # declaration, so the page and the app cannot disagree. The script exits non-zero
+      # if the constant is missing, the page is missing or the placeholder survives,
+      # which fails the build rather than publishing an unstamped page.
+      - name: Stamp the API origin into the sign-in page
+        run: node scripts/stamp-api-origin.mjs
+
       # Safety notice: this is a preview build, not Telegram. A visitor must never
       # be invited to type or scan real Telegram credentials into this page. Plain
       # string injection so the app's own markup is left intact. Only the app and

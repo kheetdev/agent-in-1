@@ -47,6 +47,7 @@ jobs:
           cp login.html dist/login/index.html
           cp join.html dist/join/index.html
           cp join.html dist/404.html
+          node scripts/stamp-api-origin.mjs
           ls -la dist | head -30
 
       - name: Summary
