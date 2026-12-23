@@ -1,5 +1,8 @@
 import { useState } from '../../lib/teact/teact';
 
+import { API } from '../../api/nadwa/config';
+import { setToken } from '../../api/nadwa';
+
 import './Auth.scss';
 
 // Agent in 1 sign-in. Replaces every Telegram auth screen: the only way in is our own REST
@@ -16,9 +19,12 @@ const AuthNadwa = () => {
     setBusy(true);
     setError('');
     try {
-      const res = await fetch('/api/login', {
+      // Same origin the rest of the app uses. Cross-origin the API sends no
+      // Access-Control-Allow-Credentials, so the request is uncredentialed there and the
+      // token it returns is what carries the session.
+      const res = await fetch(`${API}/api/login`, {
         method: 'POST',
-        credentials: 'include',
+        credentials: API ? 'omit' : 'include',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
@@ -28,7 +34,9 @@ const AuthNadwa = () => {
         setBusy(false);
         return;
       }
-      window.location.replace('/');
+      const data = await res.json().catch(() => ({} as any));
+      if (data && data.token) setToken(data.token);
+      window.location.replace('/app.html');
     } catch (err: any) {
       setError('مشكلة في الاتصال');
       setBusy(false);
