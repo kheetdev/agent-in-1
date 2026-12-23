@@ -12,14 +12,14 @@ const MANIFEST_ICON_SIZES = [192, 512];
 export default function buildWebManifestPlugin({ id, isProductionApp }: Options): Plugin {
   const devSuffix = isProductionApp ? '' : '-dev';
   const maskableIcon = {
-    src: `icon-maskable${devSuffix}-512x512.png`,
+    src: 'agentin1-maskable-512x512.png',
     sizes: '512x512',
     type: 'image/png',
     purpose: 'maskable',
   };
   const manifests = {
-    [MANIFEST_FILE_NAME]: buildManifest(id, isProductionApp, [...buildIcons(`icon${devSuffix}`), maskableIcon]),
-    [APPLE_MANIFEST_FILE_NAME]: buildManifest(id, isProductionApp, buildIcons(`icon-square${devSuffix}`)),
+    [MANIFEST_FILE_NAME]: buildManifest(id, isProductionApp, [...buildIcons('agentin1'), maskableIcon]),
+    [APPLE_MANIFEST_FILE_NAME]: buildManifest(id, isProductionApp, buildIcons('agentin1')),
   };
 
   return {
@@ -46,14 +46,16 @@ export default function buildWebManifestPlugin({ id, isProductionApp }: Options)
 }
 
 function buildManifest(id: string | undefined, isProductionApp: boolean, icons: object[]) {
-  const name = isProductionApp ? 'Telegram Web' : 'Telegram Web Beta';
+  // Agent in 1: this app's own identity, not the upstream one it was forked from. start_url is
+  // relative, so it points at the app on whatever host and subpath the build is served from.
+  const name = 'Agent in 1';
 
   return JSON.stringify({
     id,
     name,
     short_name: name,
-    description: 'Telegram is a cloud-based mobile and desktop messaging app with a focus on security and speed.',
-    start_url: './',
+    description: 'Agent in 1 — شات بينك وبين وكلائك',
+    start_url: 'app.html',
     icons,
     share_target: {
       action: './share/',
@@ -66,7 +68,7 @@ function buildManifest(id: string | undefined, isProductionApp: boolean, icons: 
         files: [{ name: 'files', accept: '*/*' }],
       },
     },
-    theme_color: '#ffffff',
+    theme_color: '#212121',
     background_color: '#ffffff',
     display: 'standalone',
   }, undefined, 2);

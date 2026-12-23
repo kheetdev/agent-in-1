@@ -106,8 +106,9 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
       rootDir: DIR_NAME,
     }),
     buildWebManifestPlugin({
-      // Matches the identity browsers already derive from `start_url` for installed production apps
-      id: isProductionApp ? publicUrl.pathname : undefined,
+      // Agent in 1: the app's identity follows its start_url, which is relative, so an install
+      // from any host or subpath stays the same app instead of a root-level one.
+      id: isProductionApp ? 'app.html' : undefined,
       isProductionApp,
     }),
     viteStaticCopy({ targets: WATCHED_STATIC_COPY_TARGETS }),
