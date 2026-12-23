@@ -32,6 +32,11 @@ jobs:
       - name: Install
         run: npm ci --no-audit --no-fund
 
+      # The build only transpiles, so type errors would pass silently. This is the
+      # compiler's verdict on the provider; tsconfig.app.json carries noEmit already.
+      - name: Type check
+        run: npx tsc -p tsconfig.app.json --noEmit
+
       # The app's vite.config.ts refuses to build without Telegram credentials.
       # They only matter to the Telegram client, which our Nadwa provider replaces,
       # so placeholders are enough to build.
